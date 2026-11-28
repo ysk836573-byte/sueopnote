@@ -179,7 +179,8 @@
     setHeader(st.nickname, st.subject, true);
     var recs = recordsOf(st.id);
     var lastHw = null;
-    for (var i = 0; i < recs.length; i++) if (clean(recs[i].homework)) { lastHw = recs[i]; break; }
+    var todayStr = today(); // 기기 현지 날짜 (UTC 아님)
+    for (var i = 0; i < recs.length; i++) if (recs[i].date < todayStr && clean(recs[i].homework)) { lastHw = recs[i]; break; }
     var p = unitProgress(st);
     var editing = editingId ? db.records.filter(function (r) { return r.id === editingId; })[0] : null;
     if (editing && editing.studentId !== st.id) { editing = null; editingId = null; }
