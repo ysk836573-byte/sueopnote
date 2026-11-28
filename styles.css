@@ -207,3 +207,13 @@ input:focus, textarea:focus { border-color: var(--primary); background: #fff; bo
 .rec-hw { grid-area: hw; font-size: 16px; }
 .rec-actions { grid-area: act; gap: 4px; }
 .btn.tiny { padding: 2px 9px; font-size: 12.5px; border-radius: 8px; min-height: 28px; border-width: 1px; font-weight: 600; }
+
+/* 지난 숙제 목록: 완료 토글, 완료는 취소선 */
+.past-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.past { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "date btn" "hw btn"; gap: 0 10px; align-items: center; padding: 8px 0; border-top: 1px solid #d7e2ff; }
+.past:first-child { border-top: 0; padding-top: 2px; }
+.past-date { grid-area: date; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.past-hw { grid-area: hw; font-weight: 650; font-size: 15.5px; overflow-wrap: anywhere; }
+.past .btn { grid-area: btn; }
+.past.done .past-hw { text-decoration: line-through; color: #98a2b3; font-weight: 500; }
+.btn.tiny.ok { background: var(--ok); border-color: var(--ok); color: #fff; }

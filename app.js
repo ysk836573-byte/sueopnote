@@ -45,8 +45,9 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function today() {
+  function today(offsetDays) {
     var d = new Date();
+    if (offsetDays) d.setDate(d.getDate() + offsetDays);
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
   function clean(s) { return String(s || '').trim().replace(/\s+/g, ' '); }
@@ -174,9 +175,10 @@
   function renderStudent(st) {
     setHeader(st.nickname, st.subject, true);
     var recs = recordsOf(st.id);
-    var lastHw = null;
-    var todayStr = today(); // 기기 현지 날짜 (UTC 아님)
-    for (var i = 0; i < recs.length; i++) if (recs[i].date < todayStr && clean(recs[i].homework)) { lastHw = recs[i]; break; }
+    // 지난 숙제: 오늘 이전 ~ 7일 전까지 (기기 현지 날짜 기준). 기록 자체는 지우지 않고 상자에서만 빠짐
+    var todayStr = today();
+    var weekAgo = today(-7);
+    var pastHw = recs.filter(function (r) { return r.date < todayStr && r.date >= weekAgo && clean(r.homework); });
     var p = unitProgress(st);
     var editing = editingId ? db.records.filter(function (r) { return r.id === editingId; })[0] : null;
     if (editing && editing.studentId !== st.id) { editing = null; editingId = null; }
@@ -194,9 +196,19 @@
     html += '<div class="layout">';
     // 왼쪽: 지난 숙제 + 입력폼
     html += '<div class="col">';
-    html += '<div class="last-hw card">' + (lastHw
-      ? '<span class="label">지난 숙제 · ' + esc(fmtDate(lastHw.date)) + '</span><p>' + esc(lastHw.homework) + '</p>'
-      : '<span class="label">지난 숙제</span><p class="muted">기록된 숙제가 없어요.</p>') + '</div>';
+    html += '<div class="last-hw card"><span class="label">지난 숙제</span>';
+    if (!pastHw.length) html += '<p class="muted">지난 숙제가 없어요.</p>';
+    else {
+      html += '<ul class="past-list">';
+      pastHw.forEach(function (r) {
+        html += '<li class="past' + (r.done ? ' done' : '') + '" data-id="' + r.id + '">' +
+          '<span class="past-date">' + esc(fmtDate(r.date)) + '</span>' +
+          '<span class="past-hw">' + esc(r.homework) + '</span>' +
+          '<button type="button" class="btn tiny' + (r.done ? '' : ' ok') + '" data-act="done">' + (r.done ? '취소' : '완료') + '</button></li>';
+      });
+      html += '</ul>';
+    }
+    html += '</div>';
 
     html += '<form id="recForm" class="card rec-form" autocomplete="off">' +
       '<h2 class="section-title">' + (editing ? '숙제 수정' : '오늘 숙제 기록') + '</h2>' +
@@ -265,6 +277,17 @@
     });
     var cancel = document.getElementById('cancelEdit');
     if (cancel) cancel.addEventListener('click', function () { editingId = null; renderStudent(st); });
+
+    var pastList = $app.querySelector('.past-list');
+    if (pastList) pastList.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-act=done]');
+      if (!btn) return;
+      var id = btn.closest('.past').getAttribute('data-id');
+      var rec = db.records.filter(function (r) { return r.id === id; })[0];
+      if (!rec) return;
+      rec.done = !rec.done;
+      if (save()) { renderStudent(st); toast(rec.done ? '완료했어요.' : '완료를 취소했어요.'); }
+    });
 
     $app.querySelector('.rec-list') && $app.querySelector('.rec-list').addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-act]');
