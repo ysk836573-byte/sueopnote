@@ -337,10 +337,14 @@
       '<span class="tab active">단원 체크리스트 <b id="totalProg"></b></span></div>';
     html += '<div class="card unit-summary"><div class="bar"><i id="totalBar"></i></div></div>';
     bigs.forEach(function (b) {
-      html += '<div class="card big-unit" data-big="' + b.id + '"><div class="big-head">' +
+      // 전부 체크됐거나 전부 안 된 대단원은 접힌 채로 시작, 일부만 체크된 대단원은 펼침
+      var bt = 0, bd = 0;
+      b.mids.forEach(function (m) { m.smalls.forEach(function (x) { bt++; if (st.checked[x.id]) bd++; }); });
+      var startOpen = bd > 0 && bd < bt;
+      html += '<div class="card big-unit' + (startOpen ? '' : ' closed') + '" data-big="' + b.id + '"><div class="big-head">' +
         '<label class="chk big"><input type="checkbox" data-level="big" data-id="' + b.id + '"><span>' + esc(b.name) + '</span></label>' +
         '<span class="count" data-count="' + b.id + '"></span>' +
-        '<button type="button" class="fold" aria-expanded="true" aria-label="접기/펼치기">▾</button></div><div class="big-body">';
+        '<button type="button" class="fold" aria-expanded="' + startOpen + '" aria-label="접기/펼치기">▾</button></div><div class="big-body">';
       b.mids.forEach(function (m) {
         html += '<div class="mid-unit"><label class="chk mid"><input type="checkbox" data-level="mid" data-id="' + m.id + '"><span>' + esc(m.name) + '</span></label>' +
           '<span class="count" data-count="' + m.id + '"></span><ul class="small-list">';
