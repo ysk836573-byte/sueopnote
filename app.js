@@ -114,23 +114,22 @@
     if (list.length) {
       html += '<h2 class="section-title">학생을 선택하세요</h2><ul class="student-list">';
       list.forEach(function (st) {
-        var last = recordsOf(st.id)[0];
         var p = unitProgress(st);
         html += '<li><a class="student-card" href="#/s/' + st.id + '">' +
           '<span class="avatar">' + esc(st.nickname.charAt(0)) + '</span>' +
           '<span class="student-main"><strong>' + esc(st.nickname) + '</strong>' +
-          '<span class="meta"><span class="chip">' + esc(st.subject) + '</span> ' +
-          (last ? '최근 수업 ' + esc(fmtDate(last.date)) : '아직 기록 없음') + '</span></span>' +
+          '<span class="meta"><span class="chip">' + esc(st.subject) + '</span>' +
+          '</span></span>' +
           '<span class="progress-mini" title="단원 진도">' + p.done + '/' + p.total + '</span>' +
           '<span class="go">기록 ›</span></a></li>';
       });
       html += '</ul>';
     } else {
-      html += '<div class="empty"><p>아직 학생이 없어요.</p><p>아래에서 별명으로 첫 학생을 추가해 주세요.</p></div>';
+      html += '<div class="empty"><p>아직 학생이 없어요.</p><p>아래에서 첫 학생을 추가해 주세요.</p></div>';
     }
     html += '<form id="addForm" class="card add-form" autocomplete="off">' +
       '<h2 class="section-title">학생 추가</h2>' +
-      '<label class="field"><span>별명</span><input id="nick" name="nick" maxlength="20" placeholder="예: 화목 A, 민트" required></label>' +
+      '<label class="field"><span>이름</span><input id="nick" name="nick" maxlength="20" required></label>' +
       '<fieldset class="field"><legend>과목 (하나 선택)</legend><div class="subject-grid">' +
       SUBJECTS.map(function (s, i) {
         return '<label class="subject-opt"><input type="radio" name="subject" value="' + s + '"' + (i === 0 ? ' checked' : '') + '><span>' + s + '</span></label>';
@@ -144,7 +143,7 @@
       e.preventDefault();
       var nick = clean(document.getElementById('nick').value);
       var subj = (this.querySelector('input[name=subject]:checked') || {}).value;
-      if (!nick) { toast('별명을 입력해 주세요.', true); return; }
+      if (!nick) { toast('이름을 입력해 주세요.', true); return; }
       if (SUBJECTS.indexOf(subj) < 0) { toast('과목을 선택해 주세요.', true); return; }
       var st = { id: uid(), nickname: nick, subject: subj, checked: {}, createdAt: Date.now() };
       db.students.push(st);
@@ -215,7 +214,7 @@
       '<div class="field"><span>페이지와 번호</span>' +
       '<div class="range"><div class="range-row"><b class="range-label">부터</b>' + num('fSp', '시작 페이지', h.sp) + num('fSn', '시작 번호', h.sn) + '</div>' +
       '<div class="range-row"><b class="range-label">~ 까지</b>' + num('fEp', '끝 페이지', h.ep) + num('fEn', '끝 번호', h.en) + '</div></div>' +
-      '<p class="hint">한 문제만이면 ‘부터’만 적으세요. 끝 페이지가 같으면 끝 번호만 적어도 돼요.</p></div>' +
+      '</div>' +
       '<div class="form-actions">' +
       (editing ? '<button type="button" id="cancelEdit" class="btn ghost">취소</button>' : '') +
       '<button type="submit" class="btn primary big">' + (editing ? '수정 저장' : '저장') + '</button></div>' +
