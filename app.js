@@ -155,6 +155,23 @@
     });
   }
 
+  // ---------- 숙제 표시: "쎈 p.52 3~6번", "p.52 3번 ~ p.53 6번" ----------
+  function formatHw(h) {
+    function pg(p) { return p ? 'p.' + p : ''; }
+    function no(n) { return n ? n + '번' : ''; }
+    function join(a, b) { return [a, b].filter(Boolean).join(' '); }
+    var start = join(pg(h.sp), no(h.sn));
+    var range = start;
+    if (h.ep || h.en) {
+      var samePage = !h.ep || h.ep === h.sp;
+      if (samePage && h.sn && h.en) range = join(pg(h.sp), h.sn + '~' + h.en + '번');
+      else if (samePage && !h.en) range = start;
+      else if (samePage) range = start + ' ~ ' + no(h.en);
+      else range = start + ' ~ ' + join(pg(h.ep), no(h.en));
+    }
+    return join(h.book, range);
+  }
+
   // ---------- 학생 화면: 숙제 기록 ----------
   var editingId = null; // 수정 중인 기록 id
 
@@ -166,7 +183,18 @@
     var p = unitProgress(st);
     var editing = editingId ? db.records.filter(function (r) { return r.id === editingId; })[0] : null;
     if (editing && editing.studentId !== st.id) { editing = null; editingId = null; }
-    var f = editing || { date: today(), content: '', stuck: '', homework: '' };
+    // 수정할 때는 저장된 값, 새로 쓸 때는 날짜=오늘, 교재=이 학생이 마지막으로 쓴 교재
+    var h;
+    if (editing) h = editing.hw || { book: editing.homework || '' }; // 예전 자유 입력 숙제는 교재 칸에 그대로
+    else {
+      var lastBook = '';
+      for (var k = 0; k < recs.length; k++) if (recs[k].hw && recs[k].hw.book) { lastBook = recs[k].hw.book; break; }
+      h = { book: lastBook };
+    }
+    var f = { date: editing ? editing.date : today() };
+    function num(id, label, val) {
+      return '<label class="mini"><input type="text" inputmode="numeric" id="' + id + '" value="' + esc(val || '') + '" aria-label="' + label + '"><span>' + (label.indexOf('페이지') >= 0 ? '쪽' : '번') + '</span></label>';
+    }
 
     var html = '<section class="student">';
     html += '<div class="student-tabs"><span class="tab active">수업 기록</span>' +
@@ -182,7 +210,11 @@
     html += '<form id="recForm" class="card rec-form" autocomplete="off">' +
       '<h2 class="section-title">' + (editing ? '숙제 수정' : '오늘 숙제 기록') + '</h2>' +
       '<label class="field"><span>날짜</span><input type="date" id="fDate" value="' + esc(f.date) + '" required></label>' +
-      '<label class="field"><span>다음 숙제 <em>필수</em></span><textarea id="fHw" rows="3" placeholder="예: 교재 52쪽 3~6번">' + esc(f.homework) + '</textarea></label>' +
+      '<label class="field"><span>교재</span><input type="text" id="fBook" maxlength="40" placeholder="예: 쎈 공통수학1" value="' + esc(h.book) + '"></label>' +
+      '<div class="field"><span>페이지와 번호</span>' +
+      '<div class="range"><div class="range-row"><b class="range-label">부터</b>' + num('fSp', '시작 페이지', h.sp) + num('fSn', '시작 번호', h.sn) + '</div>' +
+      '<div class="range-row"><b class="range-label">~ 까지</b>' + num('fEp', '끝 페이지', h.ep) + num('fEn', '끝 번호', h.en) + '</div></div>' +
+      '<p class="hint">한 문제만이면 ‘부터’만 적으세요. 끝 페이지가 같으면 끝 번호만 적어도 돼요.</p></div>' +
       '<div class="form-actions">' +
       (editing ? '<button type="button" id="cancelEdit" class="btn ghost">취소</button>' : '') +
       '<button type="submit" class="btn primary big">' + (editing ? '수정 저장' : '저장') + '</button></div>' +
@@ -197,11 +229,10 @@
     else {
       html += '<ul class="rec-list">';
       recs.forEach(function (r) {
+        // 목록에는 날짜, 숙제, 수정, 삭제만 (예전 수업 내용·막힌 부분은 저장만 되어 있음)
         html += '<li class="rec' + (r.id === editingId ? ' editing' : '') + '" data-id="' + r.id + '">' +
           '<div class="rec-date">' + esc(fmtDate(r.date)) + '</div>' +
-          '<div class="rec-body">' + (clean(r.content) ? '<p><b>내용</b> ' + esc(r.content) + '</p>' : '') +
-          (clean(r.stuck) ? '<p><b>막힌 부분</b> ' + esc(r.stuck) + '</p>' : '') +
-          (clean(r.homework) ? '<p><b>숙제</b> ' + esc(r.homework) + '</p>' : '') + '</div>' +
+          '<div class="rec-hw">' + (clean(r.homework) ? esc(r.homework) : '<span class="muted">숙제 없음</span>') + '</div>' +
           '<div class="rec-actions">' +
           '<button type="button" class="btn small" data-act="edit">수정</button>' +
           '<button type="button" class="btn small danger" data-act="del">삭제</button></div></li>';
@@ -216,26 +247,28 @@
     var form = document.getElementById('recForm');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var data = {
-        date: document.getElementById('fDate').value || today(),
-        homework: document.getElementById('fHw').value.trim()
-      };
-      if (!data.homework) {
-        toast('숙제를 입력해 주세요.', true);
-        document.getElementById('fHw').focus();
+      function v(id) { return clean(document.getElementById(id).value); }
+      var hw = { book: v('fBook'), sp: v('fSp'), sn: v('fSn'), ep: v('fEp'), en: v('fEn') };
+      if ((hw.ep || hw.en) && !hw.sp && !hw.sn) {
+        toast('‘부터’ 칸을 먼저 입력해 주세요.', true);
+        document.getElementById('fSp').focus();
         return;
       }
+      if (!hw.book && !hw.sp && !hw.sn) {
+        toast('교재나 페이지·번호를 입력해 주세요.', true);
+        document.getElementById('fBook').focus();
+        return;
+      }
+      var date = document.getElementById('fDate').value || today();
       var rec;
       if (editing) {
-        rec = editing;
-        // 예전 기록의 수업 내용·막힌 부분은 그대로 둡니다.
-        rec.date = data.date; rec.homework = data.homework;
+        rec = editing; // 예전 기록의 수업 내용·막힌 부분은 그대로 둡니다.
         rec.updatedAt = Date.now();
       } else {
-        rec = { id: uid(), studentId: st.id, createdAt: Date.now() };
-        rec.date = data.date; rec.content = ''; rec.stuck = ''; rec.homework = data.homework;
+        rec = { id: uid(), studentId: st.id, createdAt: Date.now(), content: '', stuck: '' };
         db.records.push(rec);
       }
+      rec.date = date; rec.hw = hw; rec.homework = formatHw(hw);
       if (!save()) return;
       var wasEditing = !!editing;
       editingId = null;

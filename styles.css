@@ -186,3 +186,17 @@ input:focus, textarea:focus { border-color: var(--primary); background: #fff; bo
   .layout > .col:first-child { position: sticky; top: 80px; }
   .student-tabs { max-width: 520px; }
 }
+
+/* 숙제: 페이지·번호 범위 */
+.range { display: grid; gap: 8px; }
+.range-row { display: grid; grid-template-columns: 54px 1fr 1fr; gap: 8px; align-items: center; }
+.range-label { font-size: 13.5px; color: var(--muted); font-weight: 650; }
+.mini { position: relative; display: block; }
+.mini input { padding-right: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+.mini span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+.hint { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+
+/* 기록 목록: 날짜 · 숙제 · 수정 · 삭제 한 줄 */
+.rec { grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.rec-date { white-space: nowrap; font-size: 13.5px; }
+.rec-hw { font-size: 15px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
