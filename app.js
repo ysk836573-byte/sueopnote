@@ -210,7 +210,7 @@
     html += '<form id="recForm" class="card rec-form" autocomplete="off">' +
       '<h2 class="section-title">' + (editing ? '숙제 수정' : '오늘 숙제 기록') + '</h2>' +
       '<label class="field"><span>날짜</span><input type="date" id="fDate" value="' + esc(f.date) + '" required></label>' +
-      '<label class="field"><span>교재</span><input type="text" id="fBook" maxlength="40" placeholder="예: 쎈 공통수학1" value="' + esc(h.book) + '"></label>' +
+      '<label class="field"><span>교재</span><input type="text" id="fBook" maxlength="40" value="' + esc(h.book) + '"></label>' +
       '<div class="field"><span>페이지와 번호</span>' +
       '<div class="range"><div class="range-row"><b class="range-label">부터</b>' + num('fSp', '시작 페이지', h.sp) + num('fSn', '시작 번호', h.sn) + '</div>' +
       '<div class="range-row"><b class="range-label">~ 까지</b>' + num('fEp', '끝 페이지', h.ep) + num('fEn', '끝 번호', h.en) + '</div></div>' +
