@@ -124,11 +124,6 @@ input:focus, textarea:focus { border-color: var(--primary); background: #fff; bo
 .last-hw p { margin: 2px 0 0; font-weight: 600; white-space: pre-wrap; }
 .last-hw p.muted { font-weight: 400; }
 
-.draft { border: 2px solid var(--primary); }
-.draft-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.draft textarea { min-height: 190px; background: #fffef7; margin-bottom: 10px; line-height: 1.6; }
-.draft p { margin: 8px 0 0; }
-
 .rec-list { list-style: none; margin: 0; padding: 0; }
 .rec { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; }
 .rec:first-child { border-top: 0; padding-top: 0; }

@@ -49,6 +49,7 @@
     var d = new Date();
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
+  function clean(s) { return String(s || '').trim().replace(/\s+/g, ' '); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function fmtDate(s) {
     var p = (s || '').split('-');
@@ -65,61 +66,6 @@
     toastTimer = setTimeout(function () { t.className = 'toast'; }, 1800);
   }
   var $app = document.getElementById('app');
-
-  // ---------- 카톡 초안 (입력값만 사용하는 문장 템플릿) ----------
-  // 받침 여부: true / false / null(판단 불가)
-  function hasBatchim(word) {
-    var s = String(word).replace(/[\s)\]}.,!?'"”’~·]+$/, '');
-    if (!s) return null;
-    var ch = s.charAt(s.length - 1);
-    var code = ch.charCodeAt(0);
-    if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
-    if (/[0-9]/.test(ch)) return '013678'.indexOf(ch) >= 0; // 영 일 삼 육 칠 팔
-    if (/[a-zA-Z]/.test(ch)) return /[lmnLMN]/.test(ch) ? true : null;
-    return null;
-  }
-  function josa(word, withB, withoutB) {
-    var b = hasBatchim(word);
-    if (b === null) return withB + '(' + withoutB + ')';
-    return b ? withB : withoutB;
-  }
-  function isSentence(s) {
-    return /[.!?。]$|[다요죠]$/.test(s.trim());
-  }
-  function clean(s) { return String(s || '').trim().replace(/\s+/g, ' '); }
-  function endSentence(s) {
-    s = s.trim();
-    return /[.!?。]$/.test(s) ? s : s + '.';
-  }
-
-  function makeDraft(r) {
-    var content = clean(r.content);
-    var stuck = clean(r.stuck);
-    var hw = clean(r.homework);
-    var lines = [];
-    lines.push('안녕하세요. ' + fmtDate(r.date).replace(/ \(.\)$/, '') + ' 수업 안내드립니다.');
-
-    var body = [];
-    if (content) {
-      if (isSentence(content)) body.push(endSentence(content));
-      else body.push('오늘은 ' + content + josa(content, '을', '를') + ' 공부했습니다.');
-    }
-    if (stuck) {
-      if (isSentence(stuck)) body.push(endSentence(stuck));
-      else {
-        var s = /부분$/.test(stuck) ? stuck : stuck + ' 부분';
-        body.push(s + '을 함께 연습했습니다.');
-      }
-    }
-    if (hw) {
-      if (isSentence(hw)) body.push(endSentence(hw));
-      else if (/(번|쪽|문제|문항|페이지|p)$/i.test(hw)) body.push('다음 시간까지는 ' + hw + josa(hw, '을', '를') + ' 풀어오기로 했습니다.');
-      else body.push('다음 시간까지는 ' + hw + josa(hw, '을', '를') + ' 해 오기로 했습니다.');
-    }
-    lines.push(body.join(' '));
-    lines.push('감사합니다.');
-    return lines.join('\n\n');
-  }
 
   // ---------- 라우팅 ----------
   function route() {
@@ -209,9 +155,8 @@
     });
   }
 
-  // ---------- 학생 화면: 수업 기록 + 초안 ----------
+  // ---------- 학생 화면: 숙제 기록 ----------
   var editingId = null; // 수정 중인 기록 id
-  var currentRecordId = null; // 초안이 연결된 기록 id
 
   function renderStudent(st) {
     setHeader(st.nickname, st.subject, true);
@@ -240,18 +185,12 @@
       '<label class="field"><span>다음 숙제 <em>필수</em></span><textarea id="fHw" rows="3" placeholder="예: 교재 52쪽 3~6번">' + esc(f.homework) + '</textarea></label>' +
       '<div class="form-actions">' +
       (editing ? '<button type="button" id="cancelEdit" class="btn ghost">취소</button>' : '') +
-      '<button type="submit" class="btn primary big">' + (editing ? '수정 저장' : '저장하고 초안 만들기') + '</button></div>' +
+      '<button type="submit" class="btn primary big">' + (editing ? '수정 저장' : '저장') + '</button></div>' +
       '</form>';
     html += '</div>';
 
-    // 오른쪽: 초안 + 기록 목록
+    // 오른쪽: 기록 목록
     html += '<div class="col">';
-    html += '<div id="draftBox" class="card draft" hidden>' +
-      '<div class="draft-head"><h2 class="section-title">카톡 초안</h2><span id="draftFor" class="muted small"></span></div>' +
-      '<textarea id="draft" rows="8" aria-label="카톡 초안"></textarea>' +
-      '<div class="form-actions"><button type="button" id="regen" class="btn ghost">입력값으로 다시 만들기</button>' +
-      '<button type="button" id="copyBtn" class="btn primary big">복사하기</button></div>' +
-      '<p class="muted small">입력한 내용만으로 만든 초안이에요. 고친 내용은 자동으로 저장돼요.</p></div>';
 
     html += '<div class="card"><h2 class="section-title">수업 기록 <span class="muted small">최신순 · ' + recs.length + '개</span></h2>';
     if (!recs.length) html += '<p class="muted">아직 기록이 없어요.</p>';
@@ -264,7 +203,6 @@
           (clean(r.stuck) ? '<p><b>막힌 부분</b> ' + esc(r.stuck) + '</p>' : '') +
           (clean(r.homework) ? '<p><b>숙제</b> ' + esc(r.homework) + '</p>' : '') + '</div>' +
           '<div class="rec-actions">' +
-          '<button type="button" class="btn small" data-act="draft">초안</button>' +
           '<button type="button" class="btn small" data-act="edit">수정</button>' +
           '<button type="button" class="btn small danger" data-act="del">삭제</button></div></li>';
       });
@@ -298,13 +236,10 @@
         rec.date = data.date; rec.content = ''; rec.stuck = ''; rec.homework = data.homework;
         db.records.push(rec);
       }
-      rec.draft = makeDraft(rec);
       if (!save()) return;
       var wasEditing = !!editing;
       editingId = null;
-      currentRecordId = rec.id;
       renderStudent(st);
-      showDraft(rec, true);
       toast(wasEditing ? '수정했어요.' : '저장했어요.');
     });
     var cancel = document.getElementById('cancelEdit');
@@ -317,7 +252,6 @@
       var rec = db.records.filter(function (r) { return r.id === id; })[0];
       if (!rec) return;
       var act = btn.getAttribute('data-act');
-      if (act === 'draft') { showDraft(rec, true); }
       if (act === 'edit') {
         editingId = id;
         renderStudent(st);
@@ -328,7 +262,6 @@
         if (!confirm(fmtDate(rec.date) + ' 기록을 삭제할까요?')) return;
         db.records = db.records.filter(function (r) { return r.id !== id; });
         if (editingId === id) editingId = null;
-        if (currentRecordId === id) currentRecordId = null;
         if (save()) { renderStudent(st); toast('삭제했어요.'); }
       }
     });
@@ -339,63 +272,6 @@
       db.records = db.records.filter(function (r) { return r.studentId !== st.id; });
       if (save()) { toast('삭제했어요.'); location.hash = '#/'; }
     });
-
-    // 초안 영역 이벤트
-    var draftEl = document.getElementById('draft');
-    draftEl.addEventListener('input', function () {
-      var rec = db.records.filter(function (r) { return r.id === currentRecordId; })[0];
-      if (rec) { rec.draft = draftEl.value; save(); }
-    });
-    document.getElementById('regen').addEventListener('click', function () {
-      var rec = db.records.filter(function (r) { return r.id === currentRecordId; })[0];
-      if (!rec) return;
-      rec.draft = makeDraft(rec);
-      draftEl.value = rec.draft;
-      save();
-      toast('초안을 다시 만들었어요.');
-    });
-    document.getElementById('copyBtn').addEventListener('click', function () {
-      copyText(draftEl.value, draftEl);
-    });
-
-    // 이전에 보던 초안 유지
-    if (currentRecordId) {
-      var cr = db.records.filter(function (r) { return r.id === currentRecordId && r.studentId === st.id; })[0];
-      if (cr) showDraft(cr, false);
-    }
-  }
-
-  function showDraft(rec, scroll) {
-    currentRecordId = rec.id;
-    var box = document.getElementById('draftBox');
-    if (!box) return;
-    box.hidden = false;
-    document.getElementById('draft').value = rec.draft || makeDraft(rec);
-    document.getElementById('draftFor').textContent = fmtDate(rec.date) + ' 기록';
-    var lis = $app.querySelectorAll('.rec');
-    for (var i = 0; i < lis.length; i++) lis[i].classList.toggle('selected', lis[i].getAttribute('data-id') === rec.id);
-    if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  function copyText(text, el) {
-    function fallback() {
-      try {
-        el.focus();
-        el.select();
-        el.setSelectionRange(0, text.length);
-        var ok = document.execCommand('copy');
-        el.setSelectionRange(text.length, text.length);
-        toast(ok ? '복사했어요. 카톡에 붙여넣으세요.' : '복사하지 못했어요. 길게 눌러 직접 복사해 주세요.', !ok);
-      } catch (e) {
-        toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요.', true);
-      }
-    }
-    if (!text.trim()) { toast('복사할 내용이 없어요.', true); return; }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(function () {
-        toast('복사했어요. 카톡에 붙여넣으세요.');
-      }, fallback);
-    } else fallback();
   }
 
   // ---------- 단원 체크리스트 ----------
