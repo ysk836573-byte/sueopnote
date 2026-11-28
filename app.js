@@ -105,10 +105,7 @@
   function renderHome() {
     setHeader('수업노트', '', false);
     var list = db.students.slice().sort(function (a, b) {
-      var ra = recordsOf(a.id)[0], rb = recordsOf(b.id)[0];
-      var ka = ra ? ra.date + ra.createdAt : '', kb = rb ? rb.date + rb.createdAt : '';
-      if (ka !== kb) return ka < kb ? 1 : -1;
-      return a.createdAt - b.createdAt;
+      return a.nickname.localeCompare(b.nickname, 'ko'); // 가나다순
     });
     var html = '<section class="home">';
     if (list.length) {
@@ -183,14 +180,8 @@
     var p = unitProgress(st);
     var editing = editingId ? db.records.filter(function (r) { return r.id === editingId; })[0] : null;
     if (editing && editing.studentId !== st.id) { editing = null; editingId = null; }
-    // 수정할 때는 저장된 값, 새로 쓸 때는 날짜=오늘, 교재=이 학생이 마지막으로 쓴 교재
-    var h;
-    if (editing) h = editing.hw || { book: editing.homework || '' }; // 예전 자유 입력 숙제는 교재 칸에 그대로
-    else {
-      var lastBook = '';
-      for (var k = 0; k < recs.length; k++) if (recs[k].hw && recs[k].hw.book) { lastBook = recs[k].hw.book; break; }
-      h = { book: lastBook };
-    }
+    // 수정할 때는 저장된 값, 새로 쓸 때(저장·수정 직후 포함)는 날짜=오늘, 나머지 칸은 비움
+    var h = editing ? (editing.hw || { book: editing.homework || '' }) : {}; // 예전 자유 입력 숙제는 교재 칸에 그대로
     var f = { date: editing ? editing.date : today() };
     function num(id, label, val) {
       return '<label class="mini"><input type="text" inputmode="numeric" id="' + id + '" value="' + esc(val || '') + '" aria-label="' + label + '"><span>' + (label.indexOf('페이지') >= 0 ? '쪽' : '번') + '</span></label>';
