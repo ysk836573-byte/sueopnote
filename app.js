@@ -213,7 +213,7 @@
         html += '<li class="past' + (r.done ? ' done' : '') + '" data-id="' + r.id + '">' +
           '<span class="past-date">' + esc(fmtDate(r.date)) + '</span>' +
           '<span class="past-hw">' + esc(r.homework) + '</span>' +
-          '<button type="button" class="btn tiny' + (r.done ? '' : ' ok') + '" data-act="done">' + (r.done ? '취소' : '완료') + '</button></li>';
+          '<button type="button" class="btn tiny status ' + (r.done ? 'is-done' : 'is-todo') + '" data-act="done" aria-pressed="' + !!r.done + '">' + (r.done ? '완료' : '미완') + '</button></li>';
       });
       html += '</ul>';
     }

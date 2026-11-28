@@ -217,3 +217,8 @@ input:focus, textarea:focus { border-color: var(--primary); background: #fff; bo
 .past .btn { grid-area: btn; }
 .past.done .past-hw { text-decoration: line-through; color: #98a2b3; font-weight: 500; }
 .btn.tiny.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+/* 지난 숙제 상태 버튼: 빨간 미완 ↔ 초록 완료 */
+.btn.tiny.status { min-width: 52px; color: #fff; font-weight: 700; }
+.btn.tiny.status.is-todo { background: var(--danger); border-color: var(--danger); }
+.btn.tiny.status.is-done { background: var(--ok); border-color: var(--ok); }
