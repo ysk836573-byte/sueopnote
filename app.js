@@ -165,7 +165,6 @@
       return a.createdAt - b.createdAt;
     });
     var html = '<section class="home">';
-    html += '<p class="notice">기록은 이 브라우저에만 저장돼요. 실제 이름 대신 별명을 써 주세요.</p>';
     if (list.length) {
       html += '<h2 class="section-title">학생을 선택하세요</h2><ul class="student-list">';
       list.forEach(function (st) {
