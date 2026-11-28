@@ -224,22 +224,19 @@
     // 오른쪽: 기록 목록
     html += '<div class="col">';
 
-    html += '<div class="card"><h2 class="section-title">수업 기록 <span class="muted small">최신순 · ' + recs.length + '개</span></h2>';
-    if (!recs.length) html += '<p class="muted">아직 기록이 없어요.</p>';
-    else {
-      html += '<ul class="rec-list">';
+    if (recs.length) {
+      html += '<div class="card"><ul class="rec-list">';
       recs.forEach(function (r) {
         // 목록에는 날짜, 숙제, 수정, 삭제만 (예전 수업 내용·막힌 부분은 저장만 되어 있음)
         html += '<li class="rec' + (r.id === editingId ? ' editing' : '') + '" data-id="' + r.id + '">' +
           '<div class="rec-date">' + esc(fmtDate(r.date)) + '</div>' +
           '<div class="rec-hw">' + (clean(r.homework) ? esc(r.homework) : '<span class="muted">숙제 없음</span>') + '</div>' +
           '<div class="rec-actions">' +
-          '<button type="button" class="btn small" data-act="edit">수정</button>' +
-          '<button type="button" class="btn small danger" data-act="del">삭제</button></div></li>';
+          '<button type="button" class="btn tiny" data-act="edit">수정</button>' +
+          '<button type="button" class="btn tiny danger" data-act="del">삭제</button></div></li>';
       });
-      html += '</ul>';
+      html += '</ul></div>';
     }
-    html += '</div>';
     html += '<button type="button" id="delStudent" class="btn link danger">이 학생과 기록 모두 삭제</button>';
     html += '</div></div></section>';
     $app.innerHTML = html;

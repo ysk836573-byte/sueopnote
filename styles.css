@@ -200,3 +200,10 @@ input:focus, textarea:focus { border-color: var(--primary); background: #fff; bo
 .rec { grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
 .rec-date { white-space: nowrap; font-size: 13.5px; }
 .rec-hw { font-size: 15px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+
+/* 기록 목록: 윗줄 날짜 + 작은 수정·삭제, 아랫줄 숙제 전체 폭 */
+.rec { grid-template-columns: 1fr auto; grid-template-areas: "date act" "hw hw"; gap: 4px 8px; align-items: center; }
+.rec-date { grid-area: date; color: var(--muted); font-weight: 650; font-size: 13px; }
+.rec-hw { grid-area: hw; font-size: 16px; }
+.rec-actions { grid-area: act; gap: 4px; }
+.btn.tiny { padding: 2px 9px; font-size: 12.5px; border-radius: 8px; min-height: 28px; border-width: 1px; font-weight: 600; }
