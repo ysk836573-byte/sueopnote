@@ -97,7 +97,7 @@
     var stuck = clean(r.stuck);
     var hw = clean(r.homework);
     var lines = [];
-    lines.push('안녕하세요. ' + fmtDate(r.date).replace(/ \(.\)$/, '') + ' 수업 내용 안내드립니다.');
+    lines.push('안녕하세요. ' + fmtDate(r.date).replace(/ \(.\)$/, '') + ' 수업 안내드립니다.');
 
     var body = [];
     if (content) {
@@ -235,11 +235,9 @@
       : '<span class="label">지난 숙제</span><p class="muted">기록된 숙제가 없어요.</p>') + '</div>';
 
     html += '<form id="recForm" class="card rec-form" autocomplete="off">' +
-      '<h2 class="section-title">' + (editing ? '기록 수정' : '오늘 수업 기록') + '</h2>' +
+      '<h2 class="section-title">' + (editing ? '숙제 수정' : '오늘 숙제 기록') + '</h2>' +
       '<label class="field"><span>날짜</span><input type="date" id="fDate" value="' + esc(f.date) + '" required></label>' +
-      '<label class="field"><span>오늘 수업 내용 <em>필수</em></span><textarea id="fContent" rows="2" placeholder="예: 이차함수의 최대·최소">' + esc(f.content) + '</textarea></label>' +
-      '<label class="field"><span>막힌 부분</span><textarea id="fStuck" rows="2" placeholder="예: 정의역이 제한된 문제에서 꼭짓점과 구간의 양 끝값을 비교하는">' + esc(f.stuck) + '</textarea></label>' +
-      '<label class="field"><span>다음 숙제</span><textarea id="fHw" rows="2" placeholder="예: 교재 52쪽 3~6번">' + esc(f.homework) + '</textarea></label>' +
+      '<label class="field"><span>다음 숙제 <em>필수</em></span><textarea id="fHw" rows="3" placeholder="예: 교재 52쪽 3~6번">' + esc(f.homework) + '</textarea></label>' +
       '<div class="form-actions">' +
       (editing ? '<button type="button" id="cancelEdit" class="btn ghost">취소</button>' : '') +
       '<button type="submit" class="btn primary big">' + (editing ? '수정 저장' : '저장하고 초안 만들기') + '</button></div>' +
@@ -262,7 +260,7 @@
       recs.forEach(function (r) {
         html += '<li class="rec' + (r.id === editingId ? ' editing' : '') + '" data-id="' + r.id + '">' +
           '<div class="rec-date">' + esc(fmtDate(r.date)) + '</div>' +
-          '<div class="rec-body"><p><b>내용</b> ' + esc(r.content) + '</p>' +
+          '<div class="rec-body">' + (clean(r.content) ? '<p><b>내용</b> ' + esc(r.content) + '</p>' : '') +
           (clean(r.stuck) ? '<p><b>막힌 부분</b> ' + esc(r.stuck) + '</p>' : '') +
           (clean(r.homework) ? '<p><b>숙제</b> ' + esc(r.homework) + '</p>' : '') + '</div>' +
           '<div class="rec-actions">' +
@@ -282,23 +280,22 @@
       e.preventDefault();
       var data = {
         date: document.getElementById('fDate').value || today(),
-        content: document.getElementById('fContent').value.trim(),
-        stuck: document.getElementById('fStuck').value.trim(),
         homework: document.getElementById('fHw').value.trim()
       };
-      if (!data.content) {
-        toast('오늘 수업 내용을 입력해 주세요.', true);
-        document.getElementById('fContent').focus();
+      if (!data.homework) {
+        toast('숙제를 입력해 주세요.', true);
+        document.getElementById('fHw').focus();
         return;
       }
       var rec;
       if (editing) {
         rec = editing;
-        rec.date = data.date; rec.content = data.content; rec.stuck = data.stuck; rec.homework = data.homework;
+        // 예전 기록의 수업 내용·막힌 부분은 그대로 둡니다.
+        rec.date = data.date; rec.homework = data.homework;
         rec.updatedAt = Date.now();
       } else {
         rec = { id: uid(), studentId: st.id, createdAt: Date.now() };
-        rec.date = data.date; rec.content = data.content; rec.stuck = data.stuck; rec.homework = data.homework;
+        rec.date = data.date; rec.content = ''; rec.stuck = ''; rec.homework = data.homework;
         db.records.push(rec);
       }
       rec.draft = makeDraft(rec);
