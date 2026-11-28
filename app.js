@@ -69,7 +69,16 @@
   var $app = document.getElementById('app');
 
   // ---------- 라우팅 ----------
+  // 완료한 숙제 중 날짜가 7일보다 더 지난 기록은 영구 삭제 (완료 안 한 숙제는 절대 지우지 않음)
+  function purgeOldDone() {
+    var weekAgo = today(-7);
+    var before = db.records.length;
+    db.records = db.records.filter(function (r) { return !(r.done && r.date < weekAgo); });
+    if (db.records.length !== before) save();
+  }
+
   function route() {
+    purgeOldDone();
     var h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 's' && student(h[1])) {
       if (h[2] === 'units') renderUnits(student(h[1]));
@@ -175,10 +184,10 @@
   function renderStudent(st) {
     setHeader(st.nickname, st.subject, true);
     var recs = recordsOf(st.id);
-    // 지난 숙제: 오늘 이전 ~ 7일 전까지 (기기 현지 날짜 기준). 기록 자체는 지우지 않고 상자에서만 빠짐
+    // 지난 숙제: 오늘 이전 날짜의 숙제 전부 (기기 현지 날짜 기준).
+    // 완료 안 한 숙제는 오래돼도 계속 보이고, 완료한 숙제는 7일이 지나면 purgeOldDone()이 지웁니다.
     var todayStr = today();
-    var weekAgo = today(-7);
-    var pastHw = recs.filter(function (r) { return r.date < todayStr && r.date >= weekAgo && clean(r.homework); });
+    var pastHw = recs.filter(function (r) { return r.date < todayStr && clean(r.homework); });
     var p = unitProgress(st);
     var editing = editingId ? db.records.filter(function (r) { return r.id === editingId; })[0] : null;
     if (editing && editing.studentId !== st.id) { editing = null; editingId = null; }
