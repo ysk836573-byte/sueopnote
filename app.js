@@ -238,7 +238,7 @@
       function v(id) { return clean(document.getElementById(id).value); }
       var hw = { book: v('fBook'), sp: v('fSp'), sn: v('fSn'), ep: v('fEp'), en: v('fEn') };
       if ((hw.ep || hw.en) && !hw.sp && !hw.sn) {
-        toast('‘부터’ 칸을 먼저 입력해 주세요.', true);
+        toast('잘못된 입력이에요. ‘부터’를 먼저 입력해 주세요.', true);
         document.getElementById('fSp').focus();
         return;
       }

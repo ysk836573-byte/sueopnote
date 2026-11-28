@@ -1,6 +1,6 @@
 // 수업노트 서비스 워커: 앱 파일을 캐시해 오프라인에서도 열리게 합니다.
 // 앱 파일을 바꾸면 VERSION 숫자를 올려 주세요.
-var VERSION = 'sueopnote-v11';
+var VERSION = 'sueopnote-v12';
 var FILES = [
   './', 'index.html', 'styles.css', 'app.js', 'curriculum.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
