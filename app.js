@@ -409,8 +409,7 @@
     var html = '<section class="units">';
     html += '<div class="student-tabs"><a class="tab" href="#/s/' + st.id + '">수업 기록</a>' +
       '<span class="tab active">단원 체크리스트 <b id="totalProg"></b></span></div>';
-    html += '<div class="card unit-summary"><div class="bar"><i id="totalBar"></i></div>' +
-      '<p class="muted small">2022 개정 교육과정 기준이에요. 대단원이나 중단원을 체크하면 그 안의 소단원이 모두 바뀌어요.</p></div>';
+    html += '<div class="card unit-summary"><div class="bar"><i id="totalBar"></i></div></div>';
     bigs.forEach(function (b) {
       html += '<div class="card big-unit" data-big="' + b.id + '"><div class="big-head">' +
         '<label class="chk big"><input type="checkbox" data-level="big" data-id="' + b.id + '"><span>' + esc(b.name) + '</span></label>' +
@@ -421,8 +420,7 @@
           '<span class="count" data-count="' + m.id + '"></span><ul class="small-list">';
         m.smalls.forEach(function (x) {
           html += '<li><label class="chk small"><input type="checkbox" data-level="small" data-id="' + x.id + '"' + (st.checked[x.id] ? ' checked' : '') + '>' +
-            '<span>' + esc(x.name) + (x.check ? ' <em class="tag" title="성취기준에 명시되지 않았지만 교과서에서 보통 다루는 항목">확인 필요</em>' : '') +
-            (x.code ? ' <small class="code">' + esc(x.code) + '</small>' : '') + '</span></label></li>';
+            '<span>' + esc(x.name) + '</span></label></li>';
         });
         html += '</ul></div>';
       });
