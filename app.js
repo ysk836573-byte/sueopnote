@@ -224,8 +224,8 @@
       '<label class="field"><span>날짜</span><input type="date" id="fDate" value="' + esc(f.date) + '" required></label>' +
       '<label class="field"><span>교재</span><input type="text" id="fBook" maxlength="40" value="' + esc(h.book) + '"></label>' +
       '<div class="field"><span>페이지와 번호</span>' +
-      '<div class="range"><div class="range-row"><b class="range-label">부터</b>' + num('fSp', '시작 페이지', h.sp) + num('fSn', '시작 번호', h.sn) + '</div>' +
-      '<div class="range-row"><b class="range-label">~ 까지</b>' + num('fEp', '끝 페이지', h.ep) + num('fEn', '끝 번호', h.en) + '</div></div>' +
+      '<div class="range"><div class="range-row"><b class="range-label"></b>' + num('fSp', '시작 페이지', h.sp) + num('fSn', '시작 번호', h.sn) + '</div>' +
+      '<div class="range-row"><b class="range-label">~</b>' + num('fEp', '끝 페이지', h.ep) + num('fEn', '끝 번호', h.en) + '</div></div>' +
       '</div>' +
       '<div class="form-actions">' +
       (editing ? '<button type="button" id="cancelEdit" class="btn ghost">취소</button>' : '') +
@@ -258,14 +258,9 @@
       e.preventDefault();
       function v(id) { return clean(document.getElementById(id).value); }
       var hw = { book: v('fBook'), sp: v('fSp'), sn: v('fSn'), ep: v('fEp'), en: v('fEn') };
-      if ((hw.ep || hw.en) && !hw.sp && !hw.sn) {
-        toast('잘못된 입력이에요. ‘부터’를 먼저 입력해 주세요.', true);
-        document.getElementById('fSp').focus();
-        return;
-      }
-      if (!hw.book && !hw.sp && !hw.sn) {
-        toast('교재나 페이지·번호를 입력해 주세요.', true);
-        document.getElementById('fBook').focus();
+      // 교재가 비었거나, 물결 뒤(끝)만 입력하고 앞(시작)은 비운 경우
+      if (!hw.book || ((hw.ep || hw.en) && !hw.sp && !hw.sn)) {
+        toast('유효하지 않은 입력입니다.', true);
         return;
       }
       var date = document.getElementById('fDate').value || today();
