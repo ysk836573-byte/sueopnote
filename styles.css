@@ -189,8 +189,8 @@ input:focus, textarea:focus { border-color: var(--primary); background: #fff; bo
 
 /* 숙제: 페이지·번호 범위 */
 .range { display: grid; gap: 8px; }
-.range-row { display: grid; grid-template-columns: 18px 1fr 1fr; gap: 8px; align-items: center; }
-.range-label { text-align: center; font-size: 18px; color: var(--muted); font-weight: 650; }
+.range-row { display: grid; grid-template-columns: 1fr 1fr 34px; gap: 8px; align-items: center; }
+.range-label { text-align: left; font-size: 14px; color: var(--muted); font-weight: 650; }
 .mini { position: relative; display: block; }
 .mini input { padding-right: 34px; text-align: right; font-variant-numeric: tabular-nums; }
 .mini span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }

@@ -224,8 +224,8 @@
       '<label class="field"><span>날짜</span><input type="date" id="fDate" value="' + esc(f.date) + '" required></label>' +
       '<label class="field"><span>교재</span><input type="text" id="fBook" maxlength="40" value="' + esc(h.book) + '"></label>' +
       '<div class="field"><span>페이지와 번호</span>' +
-      '<div class="range"><div class="range-row"><b class="range-label"></b>' + num('fSp', '시작 페이지', h.sp) + num('fSn', '시작 번호', h.sn) + '</div>' +
-      '<div class="range-row"><b class="range-label">~</b>' + num('fEp', '끝 페이지', h.ep) + num('fEn', '끝 번호', h.en) + '</div></div>' +
+      '<div class="range"><div class="range-row">' + num('fSp', '시작 페이지', h.sp) + num('fSn', '시작 번호', h.sn) + '<b class="range-label">부터</b></div>' +
+      '<div class="range-row">' + num('fEp', '끝 페이지', h.ep) + num('fEn', '끝 번호', h.en) + '<b class="range-label">까지</b></div></div>' +
       '</div>' +
       '<div class="form-actions">' +
       (editing ? '<button type="button" id="cancelEdit" class="btn ghost">취소</button>' : '') +
